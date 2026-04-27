@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Resume Analytics Dashboard{% endblock %}</title>
+  <meta name="description" content="Interactive resume analytics dashboard with dynamic charts and filters powered by Django, Pandas and NumPy." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Sidebar ─────────────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📊</div>
+    <div class="logo-text">
+      <span class="logo-main">ResumeLens</span>
+      <span class="logo-sub">Analytics Dashboard</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="{% url 'analytics:dashboard' %}" class="nav-link {% block nav_dashboard %}{% endblock %}">
+      <span class="nav-icon">🏠</span>
+      <span>Dashboard</span>
+    </a>
+    <a href="{% url 'analytics:data_table' %}" class="nav-link {% block nav_data %}{% endblock %}">
+      <span class="nav-icon">📋</span>
+      <span>Data Explorer</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-badge">
+      <span>🐍 Django + Pandas</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main wrapper ────────────────────────────────────────────────────── -->
+<div class="main-wrapper">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">☰</button>
+    <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+    <div class="topbar-right">
+      <span class="topbar-badge">1,250 Resumes</span>
+      <span class="topbar-badge accent">Live Filters</span>
+    </div>
+  </header>
+
+  <!-- Page content -->
+  <main class="page-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="page-footer">
+    <p>ResumeLens Analytics &nbsp;·&nbsp; Built with Django, Pandas, NumPy &amp; Chart.js</p>
+  </footer>
+</div>
+
+<script>
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('collapsed');
+    document.querySelector('.main-wrapper').classList.toggle('sidebar-collapsed');
+  }
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

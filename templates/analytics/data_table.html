@@ -1,0 +1,129 @@
+{% extends "analytics/base.html" %}
+{% load static %}
+{% load analytics_filters %}
+
+{% block title %}Data Explorer — ResumeLens{% endblock %}
+{% block nav_data %}active{% endblock %}
+{% block page_title %}📋 Data Explorer{% endblock %}
+
+{% block content %}
+
+<!-- Filter Bar -->
+<section class="filter-bar glass-card">
+  <div class="filter-bar-header">
+    <span class="filter-icon">🔍</span>
+    <h2>Smart Filters</h2>
+    <span class="filter-count">Showing {{ total }} of {{ total_raw|default:total }} resumes</span>
+    <a href="{% url 'analytics:data_table' %}" class="btn-reset">↺ Reset</a>
+  </div>
+  <form method="get" class="filter-grid">
+    <div class="filter-group">
+      <label for="f_category">Job Category</label>
+      <select name="category" id="f_category" class="filter-select" onchange="this.form.submit()">
+        <option value="All">All Categories</option>
+        {% for c in options.categories %}
+          <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="f_education">Education Level</label>
+      <select name="education" id="f_education" class="filter-select" onchange="this.form.submit()">
+        <option value="All">All Levels</option>
+        {% for e in options.educations %}
+          <option value="{{ e }}" {% if filters.education == e %}selected{% endif %}>{{ e }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="f_location">Location</label>
+      <select name="location" id="f_location" class="filter-select" onchange="this.form.submit()">
+        <option value="All">All Locations</option>
+        {% for l in options.locations %}
+          <option value="{{ l }}" {% if filters.location == l %}selected{% endif %}>{{ l }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="f_employment">Employment Type</label>
+      <select name="employment" id="f_employment" class="filter-select" onchange="this.form.submit()">
+        <option value="All">All Types</option>
+        {% for t in options.employments %}
+          <option value="{{ t }}" {% if filters.employment == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</section>
+
+<!-- KPI row -->
+<section class="kpi-grid kpi-grid--small">
+  <div class="kpi-card kpi-card--blue">
+    <div class="kpi-icon">📄</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ kpis.total_resumes }}</div>
+      <div class="kpi-label">Filtered Resumes</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-card--green">
+    <div class="kpi-icon">💰</div>
+    <div class="kpi-body">
+      <div class="kpi-value">${{ kpis.avg_salary|floatformat:0 }}</div>
+      <div class="kpi-label">Avg Salary</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-card--purple">
+    <div class="kpi-icon">🏆</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ kpis.avg_experience }} yrs</div>
+      <div class="kpi-label">Avg Experience</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-card--orange">
+    <div class="kpi-icon">⭐</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ kpis.avg_rating }}</div>
+      <div class="kpi-label">Avg Rating</div>
+    </div>
+  </div>
+</section>
+
+<!-- Data Table -->
+<div class="table-card glass-card">
+  <div class="table-header">
+    <h3>📋 Resume Records <span class="badge">{{ total }} rows</span></h3>
+    <p class="table-note">Displaying first 200 rows of filtered results</p>
+  </div>
+  <div class="table-scroll">
+    <table class="data-table" id="resumeTable">
+      <thead>
+        <tr>
+          {% for col in columns %}
+            <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in records %}
+          <tr>
+            {% for col in columns %}
+              <td>
+                {% if col == "Annual_Salary" %}
+                  ${{ row|get_item:col }}
+                {% elif col == "Profile_Rating" %}
+                  ⭐ {{ row|get_item:col }}
+                {% else %}
+                  {{ row|get_item:col }}
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="{{ columns|length }}" class="empty-row">No records match the selected filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
